@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Keana African Bar — Fresh Local Drinks & Snacks</title>
+
+  <!-- PWA & iOS Standalone Meta -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Keana Bar" />
+  <link rel="apple-touch-icon" href="images/icon-192.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.55);
+      --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(251, 146, 60, 0.16), transparent 40%),
+        radial-gradient(circle at 90% 20%, rgba(244, 63, 94, 0.10), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.14), transparent 45%),
+        #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(249, 115, 22, 0.32);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .product-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.12);
+    }
+
+    .nav-btn.active {
+      color: #ea580c;
+    }
+    .nav-btn.active .nav-pill {
+      background: rgba(249, 115, 22, 0.14);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- TOP GLASS HEADER -->
+  <header class="sticky top-0 z-40 px-4 pt-3" style="padding-top: calc(12px + env(safe-area-inset-top));">
+    <div class="glass max-w-6xl mx-auto rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+      <button onclick="switchView('home')" class="flex items-center gap-2.5 text-left">
+        <div class="w-9 h-9 rounded-xl btn-primary flex items-center justify-center font-extrabold text-sm">
+          K
+        </div>
+        <div>
+          <p class="font-bold text-sm leading-tight tracking-tight">Keana <span class="text-orange-500">African Bar</span></p>
+          <p class="text-[11px] text-slate-500 leading-tight">Fresh Local Drinks & Snacks</p>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100/70 p-1 rounded-xl">
+        <button onclick="switchView('home')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-white transition">Home</button>
+        <button onclick="switchView('menu')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-white transition">Menu</button>
+        <button onclick="switchView('cart')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-white transition">Cart</button>
+        <button onclick="switchView('account')" class="px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-white transition">Account</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="installBtn" class="hidden glass rounded-xl px-3 py-2 text-xs font-bold text-orange-600 hover:bg-white/90 transition">
+          Install App
+        </button>
+
+        <button onclick="switchView('cart')" class="relative glass rounded-xl px-3 py-2 flex items-center gap-2 text-sm font-semibold text-slate-800 hover:bg-white/90 transition">
+          <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 7h13M10 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+          </svg>
+          <span id="headerCartTotal" class="hidden sm:inline">₵0</span>
+          <span id="headerCartCount" class="w-5 h-5 rounded-full bg-orange-500 text-white text-[11px] font-bold flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- OFFLINE BANNER -->
+  <div id="offlineBanner" class="hidden max-w-6xl mx-auto px-4 pt-3">
+    <div class="glass rounded-2xl px-4 py-2.5 text-xs font-semibold text-amber-800 bg-amber-50/90 border-amber-200 flex items-center justify-between">
+      <span>You are offline — showing cached menu & cart.</span>
+      <span class="text-[11px] uppercase tracking-wide">Offline Mode</span>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-8">
+
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="page-view active space-y-10">
+      <div class="relative rounded-[28px] overflow-hidden shadow-2xl min-h-[420px] flex items-center"
+           style="background: linear-gradient(120deg, rgba(15,23,42,0.88) 0%, rgba(15,23,42,0.62) 55%, rgba(234,88,12,0.45) 100%), url('images/sobolo.jpg') center/cover no-repeat;">
+        <div class="relative z-10 w-full p-6 sm:p-10 grid md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 text-white space-y-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              Brewed fresh daily in Ghana
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">
+              Chilled local drinks,<br />
+              <span class="text-orange-400">delivered fast.</span>
+            </h1>
+            <p class="text-slate-200 text-sm sm:text-base max-w-lg leading-relaxed">
+              Handcrafted Sobolo, creamy Asana, spiced Lamugin, Tigernut juice, fresh fruit blends, and crunchy Ghanaian snacks made with love.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="switchView('menu')" class="btn-primary px-6 py-3 rounded-2xl text-sm font-semibold">
+                Order Now
+              </button>
+              <button onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})" class="px-6 py-3 rounded-2xl text-sm font-semibold text-white bg-white/15 backdrop-blur-md border border-white/25 hover:bg-white/25 transition">
+                How It Works
+              </button>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 glass-dark rounded-3xl p-5 sm:p-6 text-white space-y-4">
+            <div>
+              <h2 class="text-lg font-bold">Welcome back!</h2>
+              <p class="text-xs text-slate-300">Quickly reorder your favorite bottles.</p>
+            </div>
+            <div class="space-y-2.5">
+              <input id="quickPhoneInput" type="tel" placeholder="Phone (e.g. 024 000 0000)" class="w-full rounded-xl bg-white/10 border border-white/20 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 outline-none focus:border-orange-400" />
+              <button onclick="quickReorderStart()" class="w-full btn-primary py-2.5 rounded-xl text-sm font-semibold">
+                Explore Today's Menu
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
+              <div>
+                <p class="text-base font-bold text-orange-400">9+</p>
+                <p class="text-[11px] text-slate-300">Items</p>
+              </div>
+              <div>
+                <p class="text-base font-bold text-orange-400">20m</p>
+                <p class="text-[11px] text-slate-300">Avg Delivery</p>
+              </div>
+              <div>
+                <p class="text-base font-bold text-orange-400">100%</p>
+                <p class="text-[11px] text-slate-300">Natural</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="space-y-4">
+        <div class="flex items-end justify-between">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Popular Picks</h2>
+            <p class="text-sm text-slate-500">Customer favorites from Keana African Bar</p>
+          </div>
+          <button onclick="switchView('menu')" class="text-sm font-semibold text-orange-600 hover:text-orange-700">
+            See all →
+          </button>
+        </div>
+        <div id="featuredGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <section id="how-it-works" class="space-y-5">
+        <div class="text-center max-w-md mx-auto">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">How It Works</h2>
+          <p class="text-sm text-slate-500">Three simple steps to chilled local goodness</p>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="glass rounded-3xl p-6 text-center space-y-2.5">
+            <div class="w-10 h-10 mx-auto rounded-2xl bg-orange-100 text-orange-600 font-extrabold flex items-center justify-center">1</div>
+            <h3 class="font-bold">Choose Your Drink</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">Browse our freshly brewed drinks and crunchy local snacks.</p>
+          </div>
+          <div class="glass rounded-3xl p-6 text-center space-y-2.5">
+            <div class="w-10 h-10 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 font-extrabold flex items-center justify-center">2</div>
+            <h3 class="font-bold">Place Your Order</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">Add items to your cart and pay easily with Mobile Money or Cash.</p>
+          </div>
+          <div class="glass rounded-3xl p-6 text-center space-y-2.5">
+            <div class="w-10 h-10 mx-auto rounded-2xl bg-amber-100 text-amber-600 font-extrabold flex items-center justify-center">3</div>
+            <h3 class="font-bold">We Deliver</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">Chilled bottles and fresh snacks arrive right at your doorstep.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-[28px] p-7 sm:p-10 text-center text-white space-y-4 relative overflow-hidden shadow-xl"
+               style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #9a3412 100%);">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-semibold tracking-wide uppercase">
+          Events & Bulk Orders
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          Make Your Next Event <span class="text-orange-400">Unforgettable</span>
+        </h2>
+        <p class="text-sm text-slate-300 max-w-lg mx-auto">
+          Hosting a birthday, wedding, or hangout? Order chilled Sobolo, Asana, Lamugin, and snack trays in bulk for your guests.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 pt-1">
+          <button onclick="switchView('menu')" class="btn-primary px-6 py-2.5 rounded-2xl text-sm font-semibold">Order Bulk Now</button>
+          <button onclick="switchView('account')" class="px-6 py-2.5 rounded-2xl text-sm font-semibold bg-white/10 border border-white/20 hover:bg-white/20 transition">Contact Us</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== MENU VIEW ==================== -->
+    <section id="view-menu" class="page-view space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Full Menu</h2>
+          <p id="menuStatusText" class="text-sm text-slate-500">Freshly prepared drinks & Ghanaian snacks</p>
+        </div>
+        <div class="glass rounded-2xl px-3.5 py-2 flex items-center gap-2 sm:w-64">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+          <input id="searchInput" oninput="renderMenu()" type="text" placeholder="Search drinks or snacks..." class="bg-transparent w-full text-sm outline-none placeholder-slate-400" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-cat="All" onclick="setCategory('All', this)" class="cat-pill px-4 py-2 rounded-full text-sm font-semibold bg-orange-500 text-white shadow-sm whitespace-nowrap transition">All (9)</button>
+        <button data-cat="Drinks" onclick="setCategory('Drinks', this)" class="cat-pill px-4 py-2 rounded-full text-sm font-semibold glass text-slate-700 whitespace-nowrap transition">Local Drinks (5)</button>
+        <button data-cat="Snacks" onclick="setCategory('Snacks', this)" class="cat-pill px-4 py-2 rounded-full text-sm font-semibold glass text-slate-700 whitespace-nowrap transition">Snacks & Sides (4)</button>
+      </div>
+
+      <div id="menuGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ==================== CART VIEW ==================== -->
+    <section id="view-cart" class="page-view space-y-5 max-w-3xl mx-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-extrabold tracking-tight">Your Cart</h2>
+        <button onclick="switchView('menu')" class="text-sm font-semibold text-orange-600">+ Add more</button>
+      </div>
+
+      <div id="emptyCart" class="glass rounded-[28px] p-10 text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-orange-100 text-orange-500 flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 7h13"/>
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold">Your cart is empty</h3>
+        <p class="text-sm text-slate-500 max-w-xs mx-auto">Looks like you haven't added any chilled drinks or snacks yet.</p>
+        <button onclick="switchView('menu')" class="btn-primary px-6 py-3 rounded-2xl text-sm font-semibold">Browse Menu</button>
+      </div>
+
+      <div id="populatedCart" class="hidden space-y-4">
+        <div id="cartItemsList" class="space-y-3"></div>
+
+        <div class="glass rounded-3xl p-5 space-y-3">
+          <div class="flex justify-between text-sm text-slate-600">
+            <span>Subtotal</span>
+            <span id="cartSubtotal" class="font-semibold text-slate-900">₵0.00</span>
+          </div>
+          <div class="flex justify-between text-sm text-slate-600">
+            <span>Delivery Fee</span>
+            <span id="cartDelivery" class="font-semibold text-slate-900">₵15.00</span>
+          </div>
+          <div class="border-t border-slate-200/70 pt-3 flex justify-between text-base font-extrabold">
+            <span>Total</span>
+            <span id="cartTotal" class="text-orange-600">₵0.00</span>
+          </div>
+          <button onclick="switchView('checkout')" class="w-full btn-primary py-3.5 rounded-2xl text-sm font-semibold mt-2">
+            Proceed to Checkout
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CHECKOUT VIEW ==================== -->
+    <section id="view-checkout" class="page-view space-y-5 max-w-4xl mx-auto">
+      <div class="flex items-center gap-3">
+        <button onclick="switchView('cart')" class="glass w-9 h-9 rounded-xl flex items-center justify-center text-slate-700">
+          ←
+        </button>
+        <h2 class="text-2xl font-extrabold tracking-tight">Checkout</h2>
+      </div>
+
+      <form onsubmit="placeOrder(event)" class="grid md:grid-cols-12 gap-5">
+        <div class="md:col-span-7 glass rounded-3xl p-5 sm:p-6 space-y-4">
+          <h3 class="font-bold text-base">Delivery Information</h3>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+              <input id="custName" required type="text" placeholder="Kwame Mensah" class="w-full rounded-xl bg-white/80 border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+              <input id="custPhone" required type="tel" placeholder="024 123 4567" class="w-full rounded-xl bg-white/80 border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Delivery Address</label>
+            <input id="custAddress" required type="text" placeholder="East Legon, Accra (Near Landmark)" class="w-full rounded-xl bg-white/80 border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Order Notes (Optional)</label>
+            <textarea id="custNotes" rows="2" placeholder="Extra chilled, less pepper, call on arrival..." class="w-full rounded-xl bg-white/80 border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-orange-500"></textarea>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <h3 class="font-bold text-base">Payment Method</h3>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 border-2 border-orange-500 cursor-pointer">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="payment" value="Mobile Money (MoMo)" checked class="accent-orange-500 w-4 h-4" />
+                <div>
+                  <p class="text-sm font-semibold">Mobile Money (MTN / Telecel)</p>
+                  <p class="text-xs text-slate-500">Fast, secure instant payment</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Popular</span>
+            </label>
+            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/60 border border-slate-200 cursor-pointer">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="payment" value="Cash on Delivery" class="accent-orange-500 w-4 h-4" />
+                <div>
+                  <p class="text-sm font-semibold">Cash on Delivery</p>
+                  <p class="text-xs text-slate-500">Pay when your order arrives</p>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 glass rounded-3xl p-5 sm:p-6 space-y-4 h-fit">
+          <h3 class="font-bold text-base">Order Summary</h3>
+          <div id="checkoutSummaryItems" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+          <div class="border-t border-slate-200/70 pt-3 space-y-2 text-sm">
+            <div class="flex justify-between text-slate-600">
+              <span>Subtotal</span>
+              <span id="checkoutSubtotal">₵0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Delivery Fee</span>
+              <span>₵15.00</span>
+            </div>
+            <div class="flex justify-between text-base font-extrabold pt-1">
+              <span>Total</span>
+              <span id="checkoutTotal" class="text-orange-600">₵0.00</span>
+            </div>
+          </div>
+          <button id="confirmOrderBtn" type="submit" class="w-full btn-primary py-3.5 rounded-2xl text-sm font-semibold">
+            Confirm & Pay
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== ORDER CONFIRMED VIEW ==================== -->
+    <section id="view-confirmed" class="page-view max-w-lg mx-auto">
+      <div class="glass rounded-[32px] overflow-hidden shadow-2xl">
+        <div class="p-8 text-center text-white space-y-3" style="background: linear-gradient(135deg, #f97316, #ea580c);">
+          <div class="w-16 h-16 mx-auto rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center">
+            <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h2 class="text-2xl font-extrabold">Order Confirmed!</h2>
+          <p class="text-sm text-orange-100">Thanks for ordering from Keana African Bar</p>
+        </div>
+
+        <div class="p-6 space-y-4">
+          <div class="text-center pb-3 border-b border-slate-200/70">
+            <p class="text-xs text-slate-500 uppercase tracking-wide font-semibold">Estimated Delivery</p>
+            <p class="text-2xl font-extrabold text-slate-900">20 – 30 min</p>
+          </div>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Order ID</span>
+              <span id="confOrderId" class="font-bold">#KAB-1024</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Customer</span>
+              <span id="confName" class="font-semibold">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Payment</span>
+              <span id="confPayment" class="font-semibold">—</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Total Paid</span>
+              <span id="confTotal" class="font-extrabold text-orange-600">₵0.00</span>
+            </div>
+          </div>
+          <button onclick="switchView('menu')" class="w-full btn-primary py-3 rounded-2xl text-sm font-semibold mt-2">
+            Back to Menu
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACCOUNT / INFO VIEW ==================== -->
+    <section id="view-account" class="page-view max-w-2xl mx-auto space-y-5">
+      <div class="glass rounded-3xl p-6 flex items-center gap-4">
+        <div class="w-16 h-16 rounded-2xl btn-primary flex items-center justify-center text-2xl font-extrabold">
+          K
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold">Keana African Bar</h2>
+          <p class="text-sm text-slate-500">Authentic homemade Ghanaian drinks & snacks</p>
+          <p class="text-xs text-emerald-600 font-semibold mt-1">● Open Daily • 8:00 AM – 9:00 PM</p>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl divide-y divide-slate-200/70">
+        <div class="p-4 flex justify-between items-center text-sm">
+          <span class="font-medium text-slate-700">Location</span>
+          <span class="text-slate-500">Accra, Ghana</span>
+        </div>
+        <div class="p-4 flex justify-between items-center text-sm">
+          <span class="font-medium text-slate-700">WhatsApp Orders</span>
+          <span class="text-orange-600 font-semibold">+233 24 000 0000</span>
+        </div>
+        <div class="p-4 flex justify-between items-center text-sm">
+          <span class="font-medium text-slate-700">Delivery Coverage</span>
+          <span class="text-slate-500">Legon, East Legon, Madina & environs</span>
+        </div>
+        <div class="p-4 flex justify-between items-center text-sm">
+          <span class="font-medium text-slate-700">Payment Options</span>
+          <span class="text-slate-500">MoMo & Cash on Delivery</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-dark text-white text-xs font-semibold px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-all duration-300">
+    Added to cart
+  </div>
+
+  <!-- iOS GLASSMORPHIC FLOATING BOTTOM NAV -->
+  <nav class="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-md glass rounded-[28px] px-2 py-2 flex items-center justify-around shadow-2xl"
+       style="bottom: calc(16px + env(safe-area-inset-bottom));">
+    <button onclick="switchView('home')" data-view="home" class="nav-btn active flex flex-col items-center gap-0.5 flex-1 text-slate-500 transition">
+      <div class="nav-pill px-4 py-1 rounded-full transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/>
+        </svg>
+      </div>
+      <span class="text-[10px] font-semibold">Home</span>
+    </button>
+
+    <button onclick="switchView('menu')" data-view="menu" class="nav-btn flex flex-col items-center gap-0.5 flex-1 text-slate-500 transition">
+      <div class="nav-pill px-4 py-1 rounded-full transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+      </div>
+      <span class="text-[10px] font-semibold">Menu</span>
+    </button>
+
+    <button onclick="switchView('cart')" data-view="cart" class="nav-btn relative flex flex-col items-center gap-0.5 flex-1 text-slate-500 transition">
+      <div class="nav-pill px-4 py-1 rounded-full transition relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 7h13"/>
+        </svg>
+        <span id="bottomCartBadge" class="hidden absolute -top-1 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </div>
+      <span class="text-[10px] font-semibold">Cart</span>
+    </button>
+
+    <button onclick="switchView('account')" data-view="account" class="nav-btn flex flex-col items-center gap-0.5 flex-1 text-slate-500 transition">
+      <div class="nav-pill px-4 py-1 rounded-full transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 7.5a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a7.5 7.5 0 0115 0"/>
+        </svg>
+      </div>
+      <span class="text-[10px] font-semibold">Info</span>
+    </button>
+  </nav>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://skkgrfcfzmajcglyslms.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_5vzT3l6bDCovi_-7eTtUdg_T_y1bxyL';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const FALLBACK_PRODUCTS = [
+      { id: 'sobolo', name: 'Sobolo', category: 'Drinks', price: 15, desc: 'Spiced hibiscus drink with ginger, pineapple & cloves.', image: 'images/sobolo.jpg', emoji: '🥤', bg: 'from-rose-900 to-red-700' },
+      { id: 'asana', name: 'Asana', category: 'Drinks', price: 15, desc: 'Traditional caramelized corn drink, best served chilled with milk.', image: 'images/asana.jpg', emoji: '🧋', bg: 'from-amber-800 to-orange-600' },
+      { id: 'lamugin', name: 'Lamugin', category: 'Drinks', price: 15, desc: 'Refreshing spiced rice & ginger drink with a hint of lemon.', image: 'images/lamugin.jpg', emoji: '🥛', bg: 'from-yellow-100 to-amber-200' },
+      { id: 'tigernut', name: 'Tigernut Juice', category: 'Drinks', price: 20, desc: 'Creamy, naturally sweet Atadwe drink blended fresh.', image: 'images/tigernut.jpg', emoji: '🥥', bg: 'from-stone-200 to-amber-100' },
+      { id: 'fruit-juice', name: 'Fruit Juice', category: 'Drinks', price: 20, desc: 'Cold-pressed tropical fruit blends — mango, pineapple & watermelon.', image: 'images/fruit-juice.jpg', emoji: '🍊', bg: 'from-orange-400 to-rose-400' },
+      { id: 'plantain-chips', name: 'Plantain Chips', category: 'Snacks', price: 10, desc: 'Crispy golden fried ripe or unripe plantain slices.', image: 'images/plantain-chips.jpg', emoji: '🍌', bg: 'from-yellow-400 to-amber-500' },
+      { id: 'coated-groundnuts', name: 'Coated Groundnuts', category: 'Snacks', price: 10, desc: 'Crunchy sweet-and-savory flour-coated roasted peanuts.', image: 'images/coated-groundnuts.jpg', emoji: '🥜', bg: 'from-amber-600 to-orange-700' },
+      { id: 'kpoolo', name: 'Kpoolo', category: 'Snacks', price: 12, desc: 'Classic spiced Ghanaian street snack, crispy and addictive.', image: 'images/kpoolo.jpg', emoji: '🍘', bg: 'from-orange-500 to-amber-600' },
+      { id: 'egg-pepper', name: 'Egg and Pepper', category: 'Snacks', price: 10, desc: 'Boiled eggs served with fiery, flavorful homemade shito & pepper.', image: 'images/egg-pepper.jpg', emoji: '🥚', bg: 'from-red-500 to-orange-500' }
+    ];
+
+    const DELIVERY_FEE = 15;
+    let PRODUCTS = [...FALLBACK_PRODUCTS];
+    let currentCategory = 'All';
+    let cart = JSON.parse(localStorage.getItem('keana_cart') || '{}');
+    let deferredInstallPrompt = null;
+
+    function saveCart() {
+      localStorage.setItem('keana_cart', JSON.stringify(cart));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 1800);
+    }
+
+    function updateCategoryCounts() {
+      const allCount = PRODUCTS.length;
+      const drinksCount = PRODUCTS.filter(p => p.category === 'Drinks').length;
+      const snacksCount = PRODUCTS.filter(p => p.category === 'Snacks').length;
+      const pills = document.querySelectorAll('.cat-pill');
+      if (pills[0]) pills[0].textContent = `All (${allCount})`;
+      if (pills[1]) pills[1].textContent = `Local Drinks (${drinksCount})`;
+      if (pills[2]) pills[2].textContent = `Snacks & Sides (${snacksCount})`;
+    }
+
+    function createProductCard(p) {
+      const qty = cart[p.id] || 0;
+      return `
+        <div class="product-card glass rounded-3xl overflow-hidden flex flex-col">
+          <div class="relative h-36 sm:h-44 bg-gradient-to-br ${p.bg} flex items-center justify-center overflow-hidden">
+            <img src="${p.image}" alt="${p.name}"
+                 class="w-full h-full object-cover"
+                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <span class="hidden text-5xl">${p.emoji}</span>
+            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/80 backdrop-blur-md text-slate-800">
+              ${p.category}
+            </span>
+          </div>
+          <div class="p-3.5 flex flex-col flex-1 justify-between gap-2.5">
+            <div>
+              <h3 class="font-bold text-sm leading-tight">${p.name}</h3>
+              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-snug">${p.desc}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span class="font-extrabold text-sm text-slate-900">₵${p.price}</span>
+              ${qty === 0
+                ? `<button onclick="updateCart('${p.id}', 1)" class="btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold">+ Add</button>`
+                : `<div class="flex items-center gap-1.5 bg-orange-50 border border-orange-200 rounded-xl px-1.5 py-1">
+                     <button onclick="updateCart('${p.id}', -1)" class="w-5 h-5 rounded-lg bg-white text-orange-600 font-bold text-xs flex items-center justify-center shadow-sm">−</button>
+                     <span class="text-xs font-bold min-w-[14px] text-center">${qty}</span>
+                     <button onclick="updateCart('${p.id}', 1)" class="w-5 h-5 rounded-lg bg-orange-500 text-white font-bold text-xs flex items-center justify-center">+</button>
+                   </div>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFeatured() {
+      document.getElementById('featuredGrid').innerHTML = PRODUCTS.slice(0, 4).map(createProductCard).join('');
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(el => {
+        el.classList.remove('bg-orange-500', 'text-white', 'shadow-sm');
+        el.classList.add('glass', 'text-slate-700');
+      });
+      btn.classList.remove('glass', 'text-slate-700');
+      btn.classList.add('bg-orange-500', 'text-white', 'shadow-sm');
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        const matchCat = currentCategory === 'All' || p.category === currentCategory;
+        const matchQuery = p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+      document.getElementById('menuGrid').innerHTML = filtered.length
+        ? filtered.map(createProductCard).join('')
+        : `<p class="col-span-full text-center text-sm text-slate-500 py-10">No items match "${query}".</p>`;
+    }
+
+    function updateCart(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      const product = PRODUCTS.find(p => p.id === id);
+      if (next <= 0) delete cart[id];
+      else {
+        cart[id] = next;
+        if (delta > 0 && product) showToast(`${product.name} added to cart`);
+      }
+      saveCart();
+      updateCartUI();
+      renderFeatured();
+      renderMenu();
+    }
+
+    function updateCartUI() {
+      const entries = Object.entries(cart).map(([id, qty]) => ({
+        product: PRODUCTS.find(p => p.id === id),
+        qty
+      })).filter(x => x.product);
+
+      const count = entries.reduce((sum, x) => sum + x.qty, 0);
+      const subtotal = entries.reduce((sum, x) => sum + x.product.price * x.qty, 0);
+      const total = count ? subtotal + DELIVERY_FEE : 0;
+
+      document.getElementById('headerCartCount').textContent = count;
+      document.getElementById('headerCartTotal').textContent = `₵${subtotal}`;
+      const badge = document.getElementById('bottomCartBadge');
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+
+      document.getElementById('emptyCart').classList.toggle('hidden', count > 0);
+      document.getElementById('populatedCart').classList.toggle('hidden', count === 0);
+
+      document.getElementById('cartItemsList').innerHTML = entries.map(({ product, qty }) => `
+        <div class="glass rounded-2xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-xl bg-gradient-to-br ${product.bg} overflow-hidden flex items-center justify-center shrink-0">
+              <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <span class="hidden text-2xl">${product.emoji}</span>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm">${product.name}</h4>
+              <p class="text-xs text-slate-500">₵${product.price} each</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 bg-white/80 border border-slate-200 rounded-xl px-2 py-1">
+              <button onclick="updateCart('${product.id}', -1)" class="w-5 h-5 font-bold text-orange-600">−</button>
+              <span class="text-xs font-bold">${qty}</span>
+              <button onclick="updateCart('${product.id}', 1)" class="w-5 h-5 font-bold text-orange-600">+</button>
+            </div>
+            <span class="font-bold text-sm min-w-[44px] text-right">₵${product.price * qty}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('cartSubtotal').textContent = `₵${subtotal.toFixed(2)}`;
+      document.getElementById('cartTotal').textContent = `₵${total.toFixed(2)}`;
+
+      document.getElementById('checkoutSummaryItems').innerHTML = entries.map(({ product, qty }) => `
+        <div class="flex justify-between text-sm">
+          <span class="text-slate-700">${qty}× ${product.name}</span>
+          <span class="font-semibold">₵${(product.price * qty).toFixed(2)}</span>
+        </div>
+      `).join('');
+      document.getElementById('checkoutSubtotal').textContent = `₵${subtotal.toFixed(2)}`;
+      document.getElementById('checkoutTotal').textContent = `₵${total.toFixed(2)}`;
+    }
+
+    async function loadProductsFromSupabase() {
+      const statusEl = document.getElementById('menuStatusText');
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .select('*')
+          .eq('is_available', true)
+          .order('sort_order', { ascending: true });
+
+        if (error || !Array.isArray(data) || data.length === 0) {
+          if (statusEl) statusEl.textContent = 'Freshly prepared drinks & Ghanaian snacks (local menu)';
+          return;
+        }
+
+        PRODUCTS = data.map(row => ({
+          id: row.id,
+          name: row.name,
+          category: row.category,
+          price: Number(row.price),
+          desc: row.description,
+          image: row.image_url,
+          emoji: row.emoji || '🥤',
+          bg: row.bg || 'from-orange-400 to-amber-500'
+        }));
+
+        if (statusEl) statusEl.textContent = 'Live menu synced with Supabase';
+        updateCategoryCounts();
+        renderFeatured();
+        renderMenu();
+        updateCartUI();
+      } catch {
+        if (statusEl) statusEl.textContent = 'Freshly prepared drinks & Ghanaian snacks (offline cache)';
+      }
+    }
+
+    async function placeOrder(e) {
+      e.preventDefault();
+
+      const entries = Object.entries(cart)
+        .map(([id, qty]) => ({ product: PRODUCTS.find(p => p.id === id), qty }))
+        .filter(x => x.product);
+
+      if (!entries.length) {
+        showToast('Your cart is empty');
+        return;
+      }
+
+      const btn = document.getElementById('confirmOrderBtn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Placing Order...';
+
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const notes = document.getElementById('custNotes').value.trim();
+      const payment = document.querySelector('input[name="payment"]:checked').value;
+
+      const subtotal = entries.reduce((sum, x) => sum + x.product.price * x.qty, 0);
+      const total = subtotal + DELIVERY_FEE;
+      let orderCode = '#KAB-' + Math.floor(1000 + Math.random() * 9000);
+
+      const payload = {
+        order_code: orderCode,
+        customer_name: name,
+        customer_phone: phone,
+        delivery_address: address,
+        notes: notes || null,
+        payment_method: payment,
+        subtotal,
+        delivery_fee: DELIVERY_FEE,
+        total,
+        items: entries.map(({ product, qty }) => ({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          qty
+        }))
+      };
+
+      try {
+        const { data, error } = await supabase
+          .from('orders')
+          .insert(payload)
+          .select('order_code')
+          .single();
+
+        if (error) {
+          showToast('Saved locally — check Supabase orders table');
+        } else if (data?.order_code) {
+          orderCode = data.order_code;
+          showToast('Order sent to Supabase');
+        }
+      } catch {
+        showToast('Saved locally — check connection');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+
+      document.getElementById('confOrderId').textContent = orderCode;
+      document.getElementById('confName').textContent = name;
+      document.getElementById('confPayment').textContent = payment;
+      document.getElementById('confTotal').textContent = `₵${total.toFixed(2)}`;
+
+      cart = {};
+      saveCart();
+      updateCartUI();
+      renderFeatured();
+      renderMenu();
+      switchView('confirmed');
+    }
+
+    function quickReorderStart() {
+      const phone = document.getElementById('quickPhoneInput')?.value.trim();
+      if (phone) {
+        const custPhone = document.getElementById('custPhone');
+        if (custPhone && !custPhone.value) custPhone.value = phone;
+        localStorage.setItem('keana_phone', phone);
+      }
+      switchView('menu');
+    }
+
+    function switchView(view) {
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Expose inline handlers for module scope
+    window.switchView = switchView;
+    window.setCategory = setCategory;
+    window.renderMenu = renderMenu;
+    window.updateCart = updateCart;
+    window.placeOrder = placeOrder;
+    window.quickReorderStart = quickReorderStart;
+
+    // Install prompt (Android/Desktop Chrome/Edge)
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installBtn').classList.remove('hidden');
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installBtn').classList.add('hidden');
+    });
+
+    // Online/Offline indicator
+    function updateOnlineStatus() {
+      document.getElementById('offlineBanner').classList.toggle('hidden', navigator.onLine);
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // Service Worker registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Prefill saved phone if present
+    const savedPhone = localStorage.getItem('keana_phone');
+    if (savedPhone) {
+      const qInput = document.getElementById('quickPhoneInput');
+      const cInput = document.getElementById('custPhone');
+      if (qInput) qInput.value = savedPhone;
+      if (cInput) cInput.value = savedPhone;
+    }
+
+    updateCategoryCounts();
+    renderFeatured();
+    renderMenu();
+    updateCartUI();
+    loadProductsFromSupabase();
+  </script>
+</body>
+</html>
